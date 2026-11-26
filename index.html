@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Revoluções Industriais</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- TELA 1: ABERTURA -->
+    <section id="screen-intro" class="screen active" aria-label="Abertura">
+      <div id="intro-bg-container"></div>
+      <div class="intro-content">
+        <div class="intro-kicker">🏭 APRESENTAÇÃO INTERATIVA · INDÚSTRIA 4.0</div>
+        <h1 id="intro-title" class="intro-title">Da Máquina a Vapor à Fábrica Inteligente</h1>
+        <p class="intro-subtitle">As 4 Revoluções Industriais</p>
+        <button id="btn-start" class="btn-start-big" type="button">▶ Começar</button>
+        <div class="intro-footer">SENAI CT Gurupi | Max Eldon</div>
+      </div>
+    </section>
+
+    <!-- TELA 2: LINHA DO TEMPO -->
+    <section id="screen-timeline" class="screen" aria-label="Linha do Tempo">
+      <div class="timeline-header">
+        <h2>🕰️ Linha do Tempo das Revoluções Industriais</h2>
+        <p>Avance para revelar cada era ou toque diretamente em uma fábrica para entrar</p>
+      </div>
+
+      <div class="timeline-track-area">
+        <div class="timeline-rail">
+          <div id="timeline-rail-fill" class="timeline-rail-fill"></div>
+        </div>
+        <div id="timeline-cards" class="timeline-cards"></div>
+      </div>
+
+      <div class="timeline-shortcuts">
+        <button id="btn-goto-compare" class="hud-btn" type="button">🔁 Comparativo das 4 Eras</button>
+        <button id="btn-goto-closing" class="hud-btn" type="button">🏁 Desafio Final</button>
+      </div>
+    </section>
+
+    <!-- TELAS 3 A 6: PALCOS DAS ERAS -->
+    <section id="screen-era1" class="screen era-screen" data-era="era1" aria-label="Indústria 1.0"></section>
+    <section id="screen-era2" class="screen era-screen" data-era="era2" aria-label="Indústria 2.0"></section>
+    <section id="screen-era3" class="screen era-screen" data-era="era3" aria-label="Indústria 3.0"></section>
+    <section id="screen-era4" class="screen era-screen" data-era="era4" aria-label="Indústria 4.0"></section>
+
+    <!-- TELA 7: COMPARATIVO DAS 4 ERAS -->
+    <section id="screen-compare" class="screen" aria-label="Comparativo das 4 Eras">
+      <div class="compare-header">
+        <h2>🔁 Comparativo das 4 Revoluções Industriais</h2>
+        <p>Toque na tela para montar cada linha — toque em qualquer era para voltar à fábrica</p>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead id="compare-thead"></thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TELA 8: ENCERRAMENTO E MINIGAME DESAFIO FINAL -->
+    <section id="screen-closing" class="screen" aria-label="Encerramento e Desafio">
+      <!-- SUB-VIEW A: MENU DOS 3 DESAFIOS -->
+      <div id="closing-menu" class="closing-subview active">
+        <div class="closing-header">
+          <h2>🏁 Desafio Final — E a próxima fábrica? Você ajuda a criar!</h2>
+          <div class="closing-challenge-card">
+            Escolha uma empresa de Gurupi/Tocantins abaixo e arraste <strong>5 soluções da Indústria 4.0</strong> para modernizar a fábrica ao vivo!
+          </div>
+        </div>
+
+        <div id="closing-sector-cards" class="closing-sector-grid"></div>
+
+        <div id="closing-flow" class="closing-flow compact-flow">
+          <div class="flow-step-card visible" id="flow-card-0">
+            <span class="flow-step-badge">1️⃣ PROBLEMA</span>
+            <div class="flow-step-desc" id="flow-desc-0">Escolha uma fábrica acima para identificar o gargalo real.</div>
+          </div>
+          <div class="flow-step-card visible" id="flow-card-1">
+            <span class="flow-step-badge">2️⃣ TECNOLOGIA 4.0</span>
+            <div class="flow-step-desc" id="flow-desc-1">Arraste 5 tecnologias certas entre 10 opções para os blocos da fábrica.</div>
+          </div>
+          <div class="flow-step-card visible" id="flow-card-2">
+            <span class="flow-step-badge">3️⃣ RESULTADO</span>
+            <div class="flow-step-desc" id="flow-desc-2">Veja a fábrica 4.0 funcionando em tela cheia com tudo conectado!</div>
+          </div>
+        </div>
+
+        <div class="closing-footer">
+          <button id="btn-closing-timeline" class="nav-btn secondary" type="button">🕰️ Voltar à Linha do Tempo</button>
+          <button id="btn-closing-restart" class="nav-btn primary" type="button">↺ Recomeçar tudo</button>
+          <span class="intro-footer" style="margin: 0 0 0 1rem;">SENAI Tocantins · CT Gurupi</span>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: SIMULADOR DRAG & DROP -->
+      <div id="closing-game" class="closing-subview">
+        <div class="sim-topbar">
+          <div class="sim-title-group">
+            <span id="sim-sector-badge" class="era-badge" data-theme="era4">🥩 Frigorífico 4.0</span>
+            <span id="sim-progress-pill" class="sim-progress-pill">Modernizações: <strong>0 / 5</strong></span>
+          </div>
+          <div class="sim-topbar-actions">
+            <button id="sim-btn-back" class="hud-btn" type="button">⬅️ Trocar Empresa</button>
+            <button id="sim-btn-reset" class="hud-btn" type="button">↺ Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="sim-workspace">
+          <!-- LADO ESQUERDO: FÁBRICA ANIMADA + 5 BLOQUINHOS -->
+          <div id="sim-dropzone" class="sim-factory-panel">
+            <div class="sim-problem-strip" id="sim-problem-text"></div>
+            <div id="sim-factory-stage" class="sim-factory-stage"></div>
+            <div id="sim-slots" class="sim-slots"></div>
+          </div>
+
+          <!-- LADO DIREITO: FEEDBACK + 10 CAIXINHAS ARRASTÁVEIS -->
+          <div class="sim-cards-panel">
+            <div id="sim-feedback" class="sim-feedback">
+              👆 Arraste uma caixinha certa para a fábrica ou bloquinhos à esquerda!
+            </div>
+            <div id="sim-cards-tray" class="sim-cards-tray"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW C: FÁBRICA 4.0 CONCLUÍDA EM TELA CHEIA -->
+      <div id="closing-showcase" class="closing-subview">
+        <div id="showcase-stage" class="showcase-stage"></div>
+        <div class="showcase-hud-top">
+          <div class="showcase-banner">
+            <span id="showcase-title" class="showcase-title">🎉 Frigorífico 4.0 em Operação!</span>
+            <span id="showcase-subtitle" class="showcase-subtitle"></span>
+          </div>
+          <div class="showcase-actions">
+            <button id="showcase-btn-back" class="nav-btn primary" type="button">⬅️ Voltar aos Desafios (Próximo Grupo)</button>
+            <button id="showcase-btn-replay" class="nav-btn secondary" type="button">↺ Montar Novamente</button>
+          </div>
+        </div>
+        <div id="showcase-pills" class="showcase-pills"></div>
+      </div>
+    </section>
+
+    <!-- HUD GLOBAL DE NAVEGAÇÃO -->
+    <div id="hud-layer" class="hud-layer hidden">
+      <div class="hud-top">
+        <div id="era-badge" class="era-badge">🕰️ LINHA DO TEMPO</div>
+        <div class="hud-actions">
+          <button id="btn-home" class="hud-btn" type="button" title="Voltar à Linha do Tempo">🏠 Linha do Tempo</button>
+          <button id="btn-restart-era" class="hud-btn" type="button" title="Recomeçar esta tela">↺ Recomeçar</button>
+          <button id="btn-fullscreen" class="hud-btn" type="button" title="Tela cheia">⛶ Tela cheia</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div id="caption-box" class="caption-box">
+          <div id="caption-title" class="caption-title">Título do passo</div>
+          <div id="caption-text" class="caption-text">Descrição curta do passo atual.</div>
+        </div>
+
+        <div class="nav-controls">
+          <div id="progress-dots" class="progress-dots"></div>
+          <div class="step-buttons">
+            <button id="btn-prev" class="nav-btn secondary" type="button">◀ Voltar</button>
+            <button id="btn-next" class="nav-btn primary" type="button">Próximo ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POP-UP CENTRALIZADO DE EXPLICAÇÃO -->
+    <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card" id="modal-card">
+        <div class="modal-head">
+          <div>
+            <div id="modal-era-pill" class="modal-era-pill"></div>
+            <h3 id="modal-title" class="modal-title"></h3>
+          </div>
+          <button id="modal-close-btn" class="modal-close-btn" type="button">✖ Fechar</button>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-label">📖 O que é</div>
+          <p id="modal-what"></p>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-label">🔧 Como funciona</div>
+          <ul id="modal-how" class="modal-steps"></ul>
+        </div>
+
+        <div id="modal-diagram-wrap" class="mini-diagram" style="display: none;"></div>
+
+        <div class="modal-grid-extras">
+          <div id="modal-curiosity-wrap" class="modal-extra-box" style="display: none;">
+            <div class="modal-section-label">💡 Curiosidade</div>
+            <p id="modal-curiosity"></p>
+          </div>
+          <div id="modal-tocantins-wrap" class="modal-extra-box tocantins" style="display: none;">
+            <div class="modal-section-label">📍 E no Tocantins?</div>
+            <p id="modal-tocantins"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINI-QUIZ NO FINAL DE CADA ERA -->
+    <div id="quiz-overlay" class="quiz-overlay" role="dialog" aria-modal="true">
+      <div class="quiz-card">
+        <div id="quiz-kicker" class="quiz-kicker">❓ QUIZ RÁPIDO DA ERA</div>
+        <div id="quiz-question" class="quiz-question"></div>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div class="quiz-feedback">
+          <div id="quiz-feedback-msg" class="quiz-feedback-msg"></div>
+          <div style="display: flex; gap: 0.8rem;">
+            <button id="quiz-close-btn" class="nav-btn secondary" type="button">◀ Rever fábrica</button>
+            <button id="quiz-next-btn" class="nav-btn primary" type="button" style="display: none;">Avançar ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+  </div>
+
+  <script defer src="data.js"></script>
+  <script defer src="scenes.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
