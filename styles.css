@@ -2224,3 +2224,135 @@ body.lite .bird-fly, body.lite .walker { display: none; }
 
 /* Aquecimento: todas as telas "visíveis" ao mesmo tempo, porém quase transparentes e sem toque */
 body.warm-all .screen { visibility: visible !important; opacity: 0.001 !important; pointer-events: none !important; }
+
+
+/* ==========================================================================
+   DESAFIO FINAL — animações das empresas, menu e cards (visual novo)
+   ========================================================================== */
+
+/* Animações das cenas das empresas */
+.pack-ride-1, .pack-ride-2, .pack-ride-3 { animation: anim-pack 5s linear infinite; }
+.pack-ride-2 { animation-delay: -1.7s; }
+.pack-ride-3 { animation-delay: -3.4s; }
+@keyframes anim-pack {
+  0% { transform: translateX(0); opacity: 0; }
+  8% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(185px); opacity: 0; }
+}
+.grain-fall { animation: anim-grain 1.1s linear infinite; }
+.grain-fall-d1 { animation-delay: 0.35s; }
+.grain-fall-d2 { animation-delay: 0.7s; }
+@keyframes anim-grain {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(62px); opacity: 0; }
+}
+.combine-drive { animation: anim-combine 40s linear infinite; }
+@keyframes anim-combine {
+  0% { transform: translateX(-160px); }
+  100% { transform: translateX(1300px); }
+}
+.crane-sway {
+  transform-box: view-box;
+  transform-origin: 470px 167px;
+  animation: anim-sway 5.5s ease-in-out infinite alternate;
+}
+@keyframes anim-sway {
+  0% { transform: rotate(-2.2deg); }
+  100% { transform: rotate(2.2deg); }
+}
+body.lite .combine-drive, body.lite .crane-sway, body.lite .grain-fall, body.lite .sun-rays { animation: none !important; }
+
+/* ---------- Menu do Desafio: cabe na tela, cards maiores ---------- */
+#closing-menu {
+  padding: 7.2rem 3.5rem 1.5rem;
+  justify-content: flex-start;
+  gap: 1.1rem;
+}
+.closing-header { max-width: none; width: 100%; }
+.closing-header h2 { font-size: 3.1rem; white-space: nowrap; }
+
+.closing-sector-grid { max-width: 118rem; gap: 1.7rem; }
+
+.sector-card {
+  gap: 0.75rem;
+  padding: 1.3rem 1.5rem 1.5rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(25, 39, 68, 0.97), rgba(10, 17, 32, 0.97));
+  border: 3px solid rgba(255, 255, 255, 0.14);
+}
+.sector-card::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 0.7rem;
+  background: var(--sector-accent, var(--amber));
+}
+.sector-mini-preview {
+  height: 17rem;
+  margin-top: 0.4rem;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.sector-card-title { font-size: 2rem; line-height: 1.15; white-space: nowrap; }
+.sector-card-sub { font-size: 1.45rem; }
+.sector-card-problem { font-size: 1.5rem; line-height: 1.3; color: #cbd5e1; }
+.sector-play-btn {
+  min-height: 4.8rem;
+  font-size: 1.75rem;
+  box-shadow: 0 8px 20px rgba(229, 157, 40, 0.35);
+}
+.sector-card.completed { border-color: #34d399; }
+
+/* Etapas Problema → Tecnologia → Resultado: faixa compacta numa linha */
+.closing-flow.compact-flow { gap: 1.2rem; max-width: 118rem; }
+.compact-flow .flow-step-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.3rem;
+  border-radius: 1.3rem;
+  background: rgba(17, 27, 48, 0.85);
+}
+.compact-flow .flow-step-badge { font-size: 1.45rem; white-space: nowrap; padding: 0.4rem 1rem; }
+.compact-flow .flow-step-desc { font-size: 1.4rem; line-height: 1.25; }
+
+.closing-footer { margin-top: auto; }
+
+/* ---------- Jogo: cartas e bloquinhos com mais acabamento ---------- */
+.sim-factory-stage { background: transparent; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+
+.drag-card {
+  background: linear-gradient(160deg, rgba(34, 52, 92, 0.98), rgba(14, 24, 46, 0.98));
+  border: 2.5px solid rgba(242, 184, 75, 0.7);
+  border-left-width: 7px;
+}
+.drag-card-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 2rem;
+}
+.sim-slot { background: rgba(255, 255, 255, 0.05); }
+.sim-slot-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgba(242, 184, 75, 0.2);
+}
+.sim-slot.filled .sim-slot-num { background: rgba(52, 211, 153, 0.3); }
+.sim-factory-panel { background: linear-gradient(180deg, rgba(15, 24, 44, 0.95), rgba(8, 14, 28, 0.95)); }
+
+/* O fundo das cenas passa das bordas do desenho: preenche qualquer proporção sem faixas laterais */
+.challenge-svg { overflow: visible; }
+.sim-factory-stage { position: relative; }
+/* Tela final: a cena fica entre o banner (topo) e as pílulas (rodapé), sem ser coberta */
+.showcase-stage { inset: 12rem 0 8.6rem 0; }
+#closing-showcase { background: #0b1220; overflow: hidden; }

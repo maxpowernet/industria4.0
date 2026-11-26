@@ -400,7 +400,7 @@
         <div class="sector-card ${done ? 'completed' : ''}" data-sector="${sec.id}"
              style="--sector-accent: ${sec.accent}">
           ${done ? '<span class="sector-done-badge">✅ Completo!</span>' : ''}
-          <div class="sector-mini-preview">${SCENES.buildChallengeFactory(sec.id)}</div>
+          <div class="sector-mini-preview">${SCENES.buildChallengeFactory(sec.id).replace('xMidYMid meet', 'xMidYMid slice')}</div>
           <div class="sector-card-title">${sec.icon} ${sec.name}</div>
           <div class="sector-card-sub">${sec.subtitle}</div>
           <div class="sector-card-problem">${sec.problem}</div>

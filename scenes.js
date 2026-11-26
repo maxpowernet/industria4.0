@@ -1140,64 +1140,164 @@ window.INDUSTRIA_SCENES = (function () {
     return { svg, hotspots };
   }
 
-  function buildChallengeFactory(sectorId) {
-    if (sectorId === 'frigorifico') {
-      return `
+  /* =========================================================================
+     DESAFIO FINAL — as 3 empresas (viewBox 1200x720)
+     Mesmo princípio das eras: céu em camadas, relevo do cerrado, sombreamento,
+     janelas acesas e animações. Os grupos .sim-upgrade (data-upgrade) são os
+     encaixes do jogo e ficam no mesmo lugar.
+     ========================================================================= */
+  const R = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  let _chUid = 0;
+  // Gradientes com id único por cópia do SVG: se o <svg> que define o id estiver em display:none
+  // (menu escondido durante o jogo), o fundo some. Com id próprio cada cópia carrega o seu.
+  function uniqIds(svg) {
+    const n = ++_chUid;
+    const ids = [...svg.matchAll(/<(?:linearGradient|radialGradient|pattern)\s+id="([^"]+)"/g)].map((m) => m[1]);
+    ids.forEach((id) => {
+      svg = svg.split(`id="${id}"`).join(`id="${id}-${n}"`).split(`url(#${id})`).join(`url(#${id}-${n})`);
+    });
+    return svg;
+  }
+  const stars = (n, seed = 0) => R(n, (i) => `<circle cx="${(i * 197 + 60 + seed) % 1160 + 20}" cy="${(i * 53 + seed) % 210 + 18}" r="${i % 3 ? 1.6 : 2.4}"/>`);
+  const palm = (x, s = 1) => `<g transform="translate(${x} 562) scale(${s})" stroke="#06192b" fill="none" stroke-linecap="round">
+      <path d="M0 0 Q -7 -80 4 -150" stroke-width="9"/>
+      <g stroke-width="6"><path d="M4 -150 Q -30 -172 -64 -148"/><path d="M4 -150 Q 32 -174 66 -148"/><path d="M4 -150 Q -22 -194 -44 -190"/><path d="M4 -150 Q 26 -196 48 -190"/><path d="M4 -150 Q 2 -190 4 -206"/></g></g>`;
+
+  function sceneFrigorifico() {
+    return `
       <svg class="challenge-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <linearGradient id="frigoSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#071326"/>
-            <stop offset="100%" stop-color="#102a45"/>
-          </linearGradient>
+          <linearGradient id="fgSky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="720"><stop offset="0" stop-color="#061a33"/><stop offset=".55" stop-color="#0f4a6e"/><stop offset="1" stop-color="#2f8fb0"/></linearGradient>
+          <linearGradient id="fgWall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b6c4d8"/><stop offset=".45" stop-color="#eef3f9"/><stop offset="1" stop-color="#9fb0c6"/></linearGradient>
+          <linearGradient id="fgRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6d89"/><stop offset="1" stop-color="#27354c"/></linearGradient>
+          <linearGradient id="fgCold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14456b"/><stop offset="1" stop-color="#082038"/></linearGradient>
+          <linearGradient id="fgMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ea4be"/><stop offset=".5" stop-color="#4c5f7a"/><stop offset="1" stop-color="#202c40"/></linearGradient>
+          <linearGradient id="fgGround" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="720"><stop offset="0" stop-color="#2a3b54"/><stop offset="1" stop-color="#16212f"/></linearGradient>
+          <radialGradient id="fgMoon"><stop offset="0" stop-color="#e0f2fe" stop-opacity=".85"/><stop offset="1" stop-color="#e0f2fe" stop-opacity="0"/></radialGradient>
+          <radialGradient id="fgLamp"><stop offset="0" stop-color="#fde68a" stop-opacity=".65"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+          <pattern id="fgRibs" width="26" height="10" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="10" stroke="#7b8ea8" stroke-opacity=".38" stroke-width="2"/></pattern>
         </defs>
-        <rect width="1200" height="720" fill="url(#frigoSky)"/>
-        <rect y="560" width="1200" height="160" fill="#1e293b"/>
-        <line x1="0" y1="560" x2="1200" y2="560" stroke="#38bdf8" stroke-width="4"/>
+
+        <!-- Céu, lua e nuvens -->
+        <rect x="-700" y="-420" width="2600" height="1220" fill="url(#fgSky)"/>
+        <g fill="#e0f2fe" class="star-twinkle">${stars(18)}</g>
+        <circle cx="1100" cy="92" r="92" fill="url(#fgMoon)"/>
+        <circle cx="1100" cy="92" r="34" fill="#f1f5f9"/>
+        <circle cx="1114" cy="84" r="30" fill="#0f3f63" opacity=".6"/>
+        <g class="cloud-drift-slow" opacity=".3"><path d="M 80 150 Q 110 112 160 124 Q 205 100 250 132 Q 292 136 284 164 L 76 164 Z" fill="#bae6fd"/></g>
+        <g class="cloud-drift" opacity=".22"><path d="M 300 210 Q 335 176 385 188 Q 430 168 470 196 Q 512 200 504 226 L 296 226 Z" fill="#7dd3fc"/></g>
+
+        <!-- Cerrado ao fundo -->
+        <path d="M-700 470 L0 470 Q 200 405 420 468 T 820 448 T 1200 470 L1900 470 V 565 H-700Z" fill="#0b2c47"/>
+        <path d="M-700 512 L0 512 Q 260 458 520 505 T 1200 488 L1900 488 V 565 H-700Z" fill="#103a58"/>
+        ${palm(1138, 1)}${palm(48, 0.9)}
+
+        <!-- Pátio de concreto -->
+        <rect x="-700" y="560" width="2600" height="700" fill="url(#fgGround)"/>
+        <line x1="-700" y1="560" x2="1900" y2="560" stroke="#38bdf8" stroke-width="4"/>
+        <line x1="-700" y1="652" x2="1900" y2="652" stroke="#facc15" stroke-width="5" stroke-dasharray="38 26" opacity=".75"/>
+        <ellipse cx="470" cy="600" rx="360" ry="12" fill="#38bdf8" opacity=".08"/>
+        <g fill="#0b1220" opacity=".35"><rect x="-700" y="690" width="2600" height="4"/><rect x="-700" y="712" width="2600" height="40"/></g>
 
         <!-- Galpão do Frigorífico -->
-        <rect x="90" y="230" width="760" height="330" rx="14" fill="#e2e8f0" stroke="#64748b" stroke-width="5"/>
-        <polygon points="70,230 470,150 870,230" fill="#334155" stroke="#94a3b8" stroke-width="4"/>
-        <!-- Câmara Fria à esquerda -->
-        <rect x="120" y="265" width="250" height="295" rx="10" fill="#0f2942" stroke="#38bdf8" stroke-width="4"/>
-        <text x="245" y="305" font-size="22" font-weight="900" text-anchor="middle" fill="#bae6fd">CÂMARA FRIA</text>
-        <!-- Flocos / frio dentro -->
+        <ellipse cx="470" cy="566" rx="430" ry="14" fill="#000" opacity=".4"/>
+        <rect x="90" y="230" width="760" height="330" rx="10" fill="url(#fgWall)" stroke="#52647e" stroke-width="5"/>
+        <rect x="90" y="230" width="760" height="330" rx="10" fill="url(#fgRibs)"/>
+        <rect x="90" y="524" width="760" height="36" fill="#8393ab" opacity=".55"/>
+        <g class="win-glow"><rect x="545" y="262" width="58" height="34" rx="4" fill="#fde68a" stroke="#52647e" stroke-width="3"/></g>
+        <g class="win-glow win-glow-d1"><rect x="615" y="262" width="58" height="34" rx="4" fill="#fde68a" stroke="#52647e" stroke-width="3"/></g>
+        <g class="win-glow win-glow-d2"><rect x="685" y="262" width="58" height="34" rx="4" fill="#fde68a" stroke="#52647e" stroke-width="3"/></g>
+        <g class="win-glow"><rect x="755" y="262" width="58" height="34" rx="4" fill="#fde68a" stroke="#52647e" stroke-width="3"/></g>
+        <polygon points="70,230 470,150 870,230" fill="url(#fgRoof)" stroke="#8fa5bf" stroke-width="4"/>
+        <polygon points="70,230 470,150 470,168 104,238" fill="#fff" opacity=".1"/>
+        <rect x="64" y="226" width="812" height="9" rx="3" fill="#2f3f58"/>
+        <!-- Condensador no telhado -->
+        <g transform="translate(340 146)">
+          <rect x="0" y="16" width="88" height="34" rx="5" fill="url(#fgMetal)" stroke="#0f172a" stroke-width="3"/>
+          <rect x="10" y="26" width="68" height="3" fill="#0b1220" opacity=".5"/><rect x="10" y="34" width="68" height="3" fill="#0b1220" opacity=".5"/>
+          <circle cx="44" cy="14" r="19" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+          <g class="spin-fast"><line x1="29" y1="14" x2="59" y2="14" stroke="#e2e8f0" stroke-width="4"/><line x1="44" y1="-1" x2="44" y2="29" stroke="#e2e8f0" stroke-width="4"/></g>
+          <g fill="#e0f2fe"><circle cx="44" cy="-6" r="9" opacity=".5" class="smoke-puff-sm"/><circle cx="40" cy="-6" r="7" opacity=".45" class="smoke-puff-sm smoke-puff-d2"/><circle cx="48" cy="-6" r="8" opacity=".4" class="smoke-puff-sm smoke-puff-d1"/></g>
+        </g>
+        <path d="M 432 430 V 214 H 400" fill="none" stroke="#2f3f58" stroke-width="12" stroke-linecap="round"/>
+        <path d="M 432 430 V 214 H 400" fill="none" stroke="#9fb3cc" stroke-width="6" stroke-linecap="round"/>
+        <rect x="610" y="176" width="14" height="26" fill="#52647e"/><rect x="604" y="170" width="26" height="8" rx="3" fill="#94a3b8"/>
+        <rect x="716" y="198" width="14" height="22" fill="#52647e"/><rect x="710" y="192" width="26" height="8" rx="3" fill="#94a3b8"/>
+        <!-- Plataforma da doca -->
+        <rect x="850" y="522" width="60" height="14" fill="url(#fgMetal)" stroke="#0f172a" stroke-width="3"/>
+        <rect x="846" y="430" width="10" height="130" fill="#475569"/>
+
+        <!-- Câmara Fria -->
+        <rect x="120" y="265" width="250" height="295" rx="10" fill="url(#fgCold)" stroke="#38bdf8" stroke-width="4"/>
+        <rect x="124" y="269" width="242" height="44" rx="7" fill="#0b2a46"/>
+        <text x="245" y="300" font-size="22" font-weight="900" text-anchor="middle" fill="#bae6fd">CÂMARA FRIA</text>
         <circle cx="170" cy="360" r="8" fill="#7dd3fc" opacity="0.6" class="lamp-halo"/>
         <circle cx="245" cy="400" r="10" fill="#bae6fd" opacity="0.5" class="lamp-halo"/>
         <circle cx="310" cy="350" r="7" fill="#7dd3fc" opacity="0.6" class="lamp-halo"/>
-        <!-- Porta isolada -->
-        <rect x="175" y="425" width="140" height="135" rx="8" fill="#475569" stroke="#94a3b8" stroke-width="4"/>
+        <circle cx="205" cy="335" r="5" fill="#e0f2fe" opacity="0.5" class="lamp-halo"/>
+        <circle cx="290" cy="395" r="6" fill="#bae6fd" opacity="0.5" class="lamp-halo"/>
+        <rect x="175" y="425" width="140" height="135" rx="8" fill="#5a6b84" stroke="#94a3b8" stroke-width="4"/>
+        <rect x="181" y="431" width="12" height="123" fill="#facc15" opacity=".9"/><rect x="297" y="431" width="12" height="123" fill="#facc15" opacity=".9"/>
+        <g stroke="#0b1220" stroke-width="3" opacity=".55"><line x1="181" y1="445" x2="193" y2="431"/><line x1="181" y1="475" x2="193" y2="461"/><line x1="181" y1="505" x2="193" y2="491"/><line x1="181" y1="535" x2="193" y2="521"/><line x1="297" y1="445" x2="309" y2="431"/><line x1="297" y1="475" x2="309" y2="461"/><line x1="297" y1="505" x2="309" y2="491"/><line x1="297" y1="535" x2="309" y2="521"/></g>
+        <circle cx="245" cy="470" r="15" fill="#0b2a46" stroke="#bae6fd" stroke-width="4"/>
+        <rect x="285" y="480" width="8" height="34" rx="4" fill="#cbd5e1"/>
+        <g fill="#e0f2fe"><ellipse cx="212" cy="552" rx="26" ry="9" opacity=".35" class="smoke-puff-sm"/><ellipse cx="248" cy="552" rx="30" ry="10" opacity=".3" class="smoke-puff-sm smoke-puff-d1"/><ellipse cx="282" cy="552" rx="24" ry="8" opacity=".35" class="smoke-puff-sm smoke-puff-d2"/></g>
 
         <!-- Compressor industrial -->
-        <rect x="405" y="430" width="135" height="130" rx="10" fill="#1e3a5f" stroke="#38bdf8" stroke-width="4"/>
+        <rect x="405" y="430" width="135" height="130" rx="10" fill="url(#fgMetal)" stroke="#38bdf8" stroke-width="4"/>
+        <g stroke="#0b1220" stroke-width="3" opacity=".55"><line x1="418" y1="444" x2="527" y2="444"/><line x1="418" y1="452" x2="527" y2="452"/><line x1="418" y1="542" x2="527" y2="542"/></g>
+        <circle cx="472" cy="495" r="42" fill="#0b1220" stroke="#94a3b8" stroke-width="4"/>
         <g class="spin-med">
-          <circle cx="472" cy="495" r="36" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
+          <circle cx="472" cy="495" r="36" fill="#0f172a" stroke="#475569" stroke-width="3"/>
           <line x1="436" y1="495" x2="508" y2="495" stroke="#38bdf8" stroke-width="5"/>
           <line x1="472" y1="459" x2="472" y2="531" stroke="#38bdf8" stroke-width="5"/>
+          <line x1="447" y1="470" x2="497" y2="520" stroke="#38bdf8" stroke-width="4"/>
+          <line x1="497" y1="470" x2="447" y2="520" stroke="#38bdf8" stroke-width="4"/>
         </g>
+        <circle cx="472" cy="495" r="8" fill="#e2e8f0"/>
 
         <!-- Esteira de cortes e embalagem -->
-        <rect x="570" y="485" width="255" height="24" rx="12" fill="#334155" stroke="#0f172a" stroke-width="3"/>
-        <line x1="585" y1="497" x2="810" y2="497" stroke="#38bdf8" stroke-width="6" class="belt-flow"/>
-        <rect x="615" y="452" width="42" height="33" rx="5" fill="#fb7185" stroke="#881337" stroke-width="3"/>
-        <rect x="720" y="452" width="42" height="33" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>
+        <rect x="585" y="518" width="12" height="42" fill="#475569"/><rect x="800" y="518" width="12" height="42" fill="#475569"/>
+        <rect x="570" y="485" width="255" height="26" rx="13" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+        <g fill="#64748b">${R(11, (i) => `<circle cx="${592 + i * 21}" cy="498" r="6"/>`)}</g>
+        <line x1="585" y1="497" x2="810" y2="497" stroke="#38bdf8" stroke-width="5" class="belt-flow" opacity=".8"/>
+        <g class="pack-ride-1"><rect x="588" y="454" width="42" height="31" rx="5" fill="#fb7185" stroke="#881337" stroke-width="3"/><line x1="588" y1="468" x2="630" y2="468" stroke="#881337" stroke-width="2"/></g>
+        <g class="pack-ride-2"><rect x="588" y="454" width="42" height="31" rx="5" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><line x1="588" y1="468" x2="630" y2="468" stroke="#475569" stroke-width="2"/></g>
+        <g class="pack-ride-3"><rect x="588" y="454" width="42" height="31" rx="5" fill="#fbbf24" stroke="#92400e" stroke-width="3"/><line x1="588" y1="468" x2="630" y2="468" stroke="#92400e" stroke-width="2"/></g>
 
-        <!-- Operários base -->
-        <g transform="translate(555, 465)"><g class="worker-bob">
+        <!-- Operário -->
+        <g transform="translate(540, 465)"><g class="worker-bob">
           <circle cx="18" cy="12" r="12" fill="#fed7aa" stroke="#0f172a" stroke-width="3"/>
+          <path d="M 6 9 Q 18 -3 30 9 Z" fill="#7dd3fc" stroke="#0f172a" stroke-width="2"/>
           <rect x="6" y="25" width="24" height="44" rx="6" fill="#f8fafc" stroke="#38bdf8" stroke-width="3"/>
+          <rect x="26" y="30" width="10" height="26" rx="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="2" class="worker-arm"/>
           <rect x="9" y="69" width="8" height="24" fill="#1e293b"/>
           <rect x="20" y="69" width="8" height="24" fill="#1e293b"/>
         </g></g>
 
-        <!-- Caminhão refrigerado na doca -->
+        <!-- Poste de luz -->
+        <ellipse cx="896" cy="345" rx="95" ry="80" fill="url(#fgLamp)" class="lamp-halo"/>
+        <rect x="876" y="340" width="6" height="222" fill="#52647e"/><path d="M 879 340 Q 879 326 896 326" fill="none" stroke="#52647e" stroke-width="6"/><rect x="888" y="323" width="24" height="8" rx="3" fill="#fde68a"/>
+
+        <!-- Caminhão refrigerado -->
         <g transform="translate(905, 410)">
-          <rect x="0" y="20" width="175" height="115" rx="10" fill="#f8fafc" stroke="#38bdf8" stroke-width="4"/>
+          <rect x="0" y="20" width="175" height="115" rx="10" fill="url(#fgWall)" stroke="#38bdf8" stroke-width="4"/>
+          <rect x="0" y="20" width="175" height="115" rx="10" fill="url(#fgRibs)"/>
+          <rect x="2" y="92" width="171" height="10" fill="#0284c7"/>
+          <text x="88" y="84" font-size="24" font-weight="900" text-anchor="middle" fill="#0369a1">FRIO</text>
+          <rect x="146" y="6" width="26" height="22" rx="4" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+          <g class="spin-fast"><line x1="152" y1="17" x2="166" y2="17" stroke="#e2e8f0" stroke-width="3"/><line x1="159" y1="10" x2="159" y2="24" stroke="#e2e8f0" stroke-width="3"/></g>
           <rect x="175" y="55" width="68" height="80" rx="10" fill="#0284c7" stroke="#0f172a" stroke-width="4"/>
           <rect x="195" y="68" width="36" height="28" rx="4" fill="#bae6fd"/>
-          <circle cx="48" cy="140" r="20" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
-          <circle cx="140" cy="140" r="20" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
-          <circle cx="212" cy="140" r="20" fill="#0f172a" stroke="#94a3b8" stroke-width="4"/>
+          <polygon points="195,96 213,68 231,68 231,96" fill="#fff" opacity=".25"/>
+          <circle cx="240" cy="110" r="9" fill="#fde68a" class="lamp-halo"/>
+          <g fill="#0f172a" stroke="#94a3b8" stroke-width="4"><circle cx="48" cy="140" r="20"/><circle cx="140" cy="140" r="20"/><circle cx="212" cy="140" r="20"/></g>
+          <g fill="#94a3b8"><circle cx="48" cy="140" r="7"/><circle cx="140" cy="140" r="7"/><circle cx="212" cy="140" r="7"/></g>
         </g>
+
+        <!-- Paletes e cones -->
+        <g transform="translate(28 524)"><rect x="0" y="22" width="70" height="12" fill="#92400e"/><rect x="4" y="2" width="62" height="20" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="3"/></g>
+        <polygon points="700,640 712,640 706,616" fill="#f97316"/><rect x="696" y="640" width="20" height="5" fill="#1e293b"/>
 
         <!-- UPGRADE 1: SENSORES IoT NA CÂMARA FRIA -->
         <g class="sim-upgrade" data-upgrade="frigo-iot">
@@ -1245,49 +1345,111 @@ window.INDUSTRIA_SCENES = (function () {
           <text x="987" y="492" font-size="14" font-weight="800" text-anchor="middle" fill="#fff">100% RASTREADO</text>
         </g>
       </svg>`;
-    }
+  }
 
-    if (sectorId === 'graos') {
-      return `
+  function sceneGraos() {
+    const sunRays = R(12, (i) => {
+      const a = (i * Math.PI) / 6;
+      return `<line x1="${(930 + 78 * Math.cos(a)).toFixed(0)}" y1="${(470 + 78 * Math.sin(a)).toFixed(0)}" x2="${(930 + 190 * Math.cos(a)).toFixed(0)}" y2="${(470 + 190 * Math.sin(a)).toFixed(0)}"/>`;
+    });
+    const tufts = R(72, (i) => `<path d="M${(i - 18) * 36 + 8} 552 l-3 -11 l5 7 l2 -10 l3 10 l5 -7 l-3 11z"/>`);
+    return `
       <svg class="challenge-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <linearGradient id="graosSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0a192f"/>
-            <stop offset="100%" stop-color="#1e3a5f"/>
-          </linearGradient>
+          <linearGradient id="grSky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="720"><stop offset="0" stop-color="#14284b"/><stop offset=".5" stop-color="#6b3f63"/><stop offset=".82" stop-color="#d9794a"/><stop offset="1" stop-color="#f6b25f"/></linearGradient>
+          <radialGradient id="grSun"><stop offset="0" stop-color="#fde68a" stop-opacity=".95"/><stop offset=".6" stop-color="#f59e0b" stop-opacity=".35"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+          <linearGradient id="grSilo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8e9db3"/><stop offset=".35" stop-color="#eef3f9"/><stop offset=".72" stop-color="#c3cedd"/><stop offset="1" stop-color="#7f8ea6"/></linearGradient>
+          <linearGradient id="grCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6c2d4"/><stop offset="1" stop-color="#66748b"/></linearGradient>
+          <linearGradient id="grMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#52627a"/><stop offset=".5" stop-color="#a4b3c8"/><stop offset="1" stop-color="#47566d"/></linearGradient>
+          <linearGradient id="grSoil" gradientUnits="userSpaceOnUse" x1="0" y1="562" x2="0" y2="720"><stop offset="0" stop-color="#4a3626"/><stop offset="1" stop-color="#2a1d13"/></linearGradient>
+          <linearGradient id="grGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+          <pattern id="grCorr" width="10" height="12" patternUnits="userSpaceOnUse"><line x1="0" y1="11" x2="10" y2="11" stroke="#64748b" stroke-opacity=".42" stroke-width="2"/></pattern>
+          <pattern id="grRows" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="14" height="4" fill="#5f8a3a"/><rect y="4" width="14" height="4" fill="#4d7c3f"/></pattern>
         </defs>
-        <rect width="1200" height="720" fill="url(#graosSky)"/>
-        <rect y="560" width="1200" height="160" fill="#3f2e21"/>
-        <rect y="548" width="1200" height="18" fill="#4d7c3f"/>
 
-        <!-- Silos Metálicos de Soja & Milho -->
-        <g>
-          <polygon points="110,235 235,145 360,235" fill="#94a3b8" stroke="#1e293b" stroke-width="4"/>
-          <rect x="110" y="235" width="250" height="325" fill="#cbd5e1" stroke="#1e293b" stroke-width="5"/>
-          <line x1="110" y1="315" x2="360" y2="315" stroke="#64748b" stroke-width="3"/>
-          <line x1="110" y1="395" x2="360" y2="395" stroke="#64748b" stroke-width="3"/>
-          <line x1="110" y1="475" x2="360" y2="475" stroke="#64748b" stroke-width="3"/>
-          <text x="235" y="280" font-size="22" font-weight="900" text-anchor="middle" fill="#1e293b">SILO SOJA</text>
-        </g>
-        <g>
-          <polygon points="410,255 520,175 630,255" fill="#94a3b8" stroke="#1e293b" stroke-width="4"/>
-          <rect x="410" y="255" width="220" height="305" fill="#e2e8f0" stroke="#1e293b" stroke-width="5"/>
-          <line x1="410" y1="335" x2="630" y2="335" stroke="#64748b" stroke-width="3"/>
-          <line x1="410" y1="415" x2="630" y2="415" stroke="#64748b" stroke-width="3"/>
-          <text x="520" y="298" font-size="22" font-weight="900" text-anchor="middle" fill="#1e293b">SILO MILHO</text>
+        <!-- Céu de fim de tarde, sol e nuvens -->
+        <rect x="-700" y="-420" width="2600" height="1220" fill="url(#grSky)"/>
+        <g fill="#fef3c7" class="star-twinkle">${stars(10, 40)}</g>
+        <circle cx="930" cy="470" r="200" fill="url(#grSun)" class="sun-pulse"/>
+        <g class="sun-rays" stroke="#fde68a" stroke-width="8" stroke-linecap="round" opacity=".22">${sunRays}</g>
+        <circle cx="930" cy="470" r="52" fill="#fcd34d" class="sun-pulse"/>
+        <g class="cloud-drift" opacity=".4"><path d="M 90 190 Q 120 152 170 166 Q 215 140 258 172 Q 300 176 292 204 L 86 204 Z" fill="#fed7aa"/></g>
+        <g class="cloud-drift-slow" opacity=".3"><path d="M 560 120 Q 590 86 636 98 Q 676 76 716 104 Q 754 108 748 132 L 556 132 Z" fill="#fdba74"/></g>
+        <g class="bird-fly" fill="none" stroke="#2a1f24" stroke-width="3" stroke-linecap="round">
+          <g class="bird-flap"><path d="M0 0 q9 -10 18 0 q9 -10 18 0"/></g>
+          <g transform="translate(50 -18)"><g class="bird-flap bird-flap-d1"><path d="M0 0 q8 -9 16 0 q8 -9 16 0"/></g></g>
         </g>
 
-        <!-- Secador / Esteira base -->
+        <!-- Colinas e plantação (soja em fileiras) -->
+        <path d="M-700 470 L0 470 Q 220 420 470 466 T 860 450 T 1200 470 L1900 470 V 560 H-700Z" fill="#4a3a52"/>
+        <path d="M-700 512 L0 512 Q 300 470 620 508 T 1200 498 L1900 498 V 562 H-700Z" fill="url(#grRows)"/>
+        <path d="M-700 512 L0 512 Q 300 470 620 508 T 1200 498 L1900 498 V 562 H-700Z" fill="#d97706" opacity=".1"/>
+        <g class="combine-drive"><g transform="translate(0 492)">
+          <g fill="#d6b36a" opacity=".55"><circle cx="-14" cy="26" r="9" class="smoke-puff-sm"/><circle cx="-24" cy="22" r="7" class="smoke-puff-sm smoke-puff-d2"/></g>
+          <rect x="6" y="6" width="56" height="26" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="3"/>
+          <rect x="40" y="-6" width="22" height="18" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+          <rect x="62" y="20" width="26" height="10" rx="2" fill="#94a3b8"/>
+          <circle cx="22" cy="36" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/><circle cx="56" cy="36" r="9" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/>
+        </g></g>
+
+        <!-- Pátio: concreto, terra e grama -->
+        <rect x="-700" y="562" width="2600" height="700" fill="url(#grSoil)"/>
+        <rect x="-700" y="560" width="2600" height="84" fill="#6b7686"/>
+        <g stroke="#4b5666" stroke-width="3" opacity=".7"><line x1="-700" y1="602" x2="1900" y2="602"/>${R(21, (i) => `<line x1="${(i - 5) * 130 + 40}" y1="560" x2="${(i - 5) * 130 + 40}" y2="644"/>`)}</g>
+        <rect x="-700" y="546" width="2600" height="16" fill="#4d7c3f"/>
+        <g fill="#6aa04f">${tufts}</g>
+        <g fill="#2a1d13" opacity=".6"><circle cx="150" cy="690" r="9"/><circle cx="540" cy="680" r="12"/><circle cx="980" cy="696" r="9"/></g>
+
+        <!-- Silo de soja -->
+        <ellipse cx="235" cy="566" rx="148" ry="12" fill="#000" opacity=".35"/>
+        <rect x="110" y="235" width="250" height="325" fill="url(#grSilo)" stroke="#1e293b" stroke-width="5"/>
+        <rect x="110" y="235" width="250" height="325" fill="url(#grCorr)"/>
+        <polygon points="104,238 235,145 366,238" fill="url(#grCone)" stroke="#1e293b" stroke-width="4"/>
+        <polygon points="104,238 235,145 235,160 130,238" fill="#fff" opacity=".14"/>
+        <rect x="228" y="128" width="14" height="20" fill="#475569" stroke="#1e293b" stroke-width="3"/><rect x="220" y="122" width="30" height="8" rx="3" fill="#94a3b8"/>
+        <g stroke="#475569" stroke-width="3"><line x1="110" y1="315" x2="360" y2="315"/><line x1="110" y1="395" x2="360" y2="395"/><line x1="110" y1="475" x2="360" y2="475"/></g>
+        <text x="235" y="282" font-size="22" font-weight="900" text-anchor="middle" fill="#1e293b">SILO SOJA</text>
+        <g stroke="#1e293b" stroke-width="3"><line x1="332" y1="250" x2="332" y2="548"/><line x1="346" y1="250" x2="346" y2="548"/></g>
+        <g stroke="#1e293b" stroke-width="2">${R(15, (i) => `<line x1="332" y1="${262 + i * 19}" x2="346" y2="${262 + i * 19}"/>`)}</g>
+
+        <!-- Silo de milho -->
+        <ellipse cx="520" cy="566" rx="130" ry="12" fill="#000" opacity=".35"/>
+        <rect x="410" y="255" width="220" height="305" fill="url(#grSilo)" stroke="#1e293b" stroke-width="5"/>
+        <rect x="410" y="255" width="220" height="305" fill="url(#grCorr)"/>
+        <polygon points="404,258 520,175 636,258" fill="url(#grCone)" stroke="#1e293b" stroke-width="4"/>
+        <polygon points="404,258 520,175 520,188 428,258" fill="#fff" opacity=".14"/>
+        <g stroke="#475569" stroke-width="3"><line x1="410" y1="335" x2="630" y2="335"/><line x1="410" y1="415" x2="630" y2="415"/></g>
+        <text x="520" y="298" font-size="22" font-weight="900" text-anchor="middle" fill="#1e293b">SILO MILHO</text>
+        <!-- Passarela e elevador de grãos -->
+        <g stroke="#1e293b" stroke-width="4"><line x1="360" y1="286" x2="410" y2="286"/><line x1="360" y1="300" x2="410" y2="300"/></g>
+        <rect x="640" y="196" width="24" height="364" fill="url(#grMetal)" stroke="#1e293b" stroke-width="3"/>
+        <path d="M 652 200 L 575 212" stroke="#1e293b" stroke-width="12" stroke-linecap="round"/><path d="M 652 200 L 575 212" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+        <g stroke="#1e293b" stroke-width="2.5" opacity=".7">${R(9, (i) => `<line x1="640" y1="${230 + i * 36}" x2="664" y2="${248 + i * 36}"/>`)}</g>
+
+        <!-- Esteira de grãos -->
+        <polygon points="662,420 706,420 696,456 672,456" fill="#64748b" stroke="#0f172a" stroke-width="3"/>
         <rect x="670" y="455" width="430" height="30" rx="14" fill="#334155" stroke="#0f172a" stroke-width="4"/>
-        <rect x="680" y="485" width="22" height="75" fill="#475569"/>
-        <rect x="1060" y="485" width="22" height="75" fill="#475569"/>
+        <g fill="#64748b">${R(19, (i) => `<circle cx="${692 + i * 21}" cy="470" r="6"/>`)}</g>
+        <rect x="680" y="485" width="22" height="75" fill="#475569"/><rect x="1060" y="485" width="22" height="75" fill="#475569"/>
+        <polygon points="1030,528 1160,528 1130,490 1075,490" fill="url(#grGold)" stroke="#92400e" stroke-width="3" opacity="0"/>
+        <polygon points="1020,560 1190,560 1150,512 1090,512 1052,540" fill="url(#grGold)" stroke="#92400e" stroke-width="3"/>
+        <g fill="#fde68a" opacity=".7">${R(10, (i) => `<circle cx="${1060 + i * 12}" cy="${540 - (i % 4) * 8}" r="3"/>`)}</g>
+        <g fill="#fbbf24"><circle cx="1098" cy="488" r="3.5" class="grain-fall"/><circle cx="1104" cy="488" r="3" class="grain-fall grain-fall-d1"/><circle cx="1092" cy="488" r="3" class="grain-fall grain-fall-d2"/></g>
 
-        <!-- Operário no pátio -->
+        <!-- Operários -->
         <g transform="translate(690, 465)"><g class="worker-bob">
           <circle cx="18" cy="12" r="12" fill="#fed7aa" stroke="#0f172a" stroke-width="3"/>
+          <path d="M 6 9 Q 18 -4 30 9 Z" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
           <rect x="6" y="25" width="24" height="44" rx="6" fill="#ca8a04" stroke="#0f172a" stroke-width="3"/>
+          <rect x="3" y="30" width="10" height="26" rx="4" fill="#fde047" stroke="#0f172a" stroke-width="2" class="worker-arm"/>
           <rect x="9" y="69" width="8" height="24" fill="#1e293b"/>
           <rect x="20" y="69" width="8" height="24" fill="#1e293b"/>
+        </g></g>
+        <g transform="translate(1135, 466)"><g class="worker-bob worker-bob-d1">
+          <circle cx="18" cy="12" r="12" fill="#fdba74" stroke="#0f172a" stroke-width="3"/>
+          <path d="M 6 9 Q 18 -4 30 9 Z" fill="#f97316" stroke="#0f172a" stroke-width="2"/>
+          <rect x="6" y="25" width="24" height="44" rx="6" fill="#16a34a" stroke="#0f172a" stroke-width="3"/>
+          <rect x="9" y="69" width="8" height="24" fill="#1e293b"/><rect x="20" y="69" width="8" height="24" fill="#1e293b"/>
         </g></g>
 
         <!-- UPGRADE 1: SENSORES DE UMIDADE NOS SILOS -->
@@ -1308,7 +1470,7 @@ window.INDUSTRIA_SCENES = (function () {
           <rect x="735" y="150" width="24" height="85" rx="4" fill="#22d3ee" class="bar-dance-2"/>
           <rect x="775" y="160" width="24" height="75" rx="4" fill="#34d399" class="bar-dance-3"/>
           <text x="865" y="195" font-size="38" text-anchor="middle">🌦️</text>
-          <text x="865" y="232" font-size="15" font-weight="800" text-anchor="middle" fill="#bae6fd">COLHEITA IDEAL</text>
+          <text x="865" y="232" font-size="12" font-weight="800" text-anchor="middle" fill="#bae6fd">COLHEITA IDEAL</text>
         </g>
 
         <!-- UPGRADE 3: IMPRESSORA 3D DE PEÇAS -->
@@ -1347,45 +1509,112 @@ window.INDUSTRIA_SCENES = (function () {
           </g>
         </g>
       </svg>`;
-    }
+  }
 
-    // CONSTRUÇÃO CIVIL 4.0
+  function sceneConstrucao() {
+    const skyline = R(26, (i) => {
+      const x = 20 + (i - 6) * 108, h = 70 + ((i * 37) % 90);
+      return `<rect x="${x}" y="${560 - h - 20}" width="${70 + (i % 3) * 14}" height="${h + 20}" fill="#241f3f"/>` +
+        R(3, (j) => `<rect class="win-glow win-glow-d${(i + j) % 3 ? (i + j) % 3 : 1}" x="${x + 10 + j * 18}" y="${560 - h - 6 + (j % 2) * 18}" width="9" height="11" fill="#fde68a" opacity=".9"/>`);
+    });
     return `
     <svg class="challenge-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet">
       <defs>
-        <linearGradient id="constSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0b1730"/>
-          <stop offset="100%" stop-color="#1e3a5f"/>
-        </linearGradient>
+        <linearGradient id="cnSky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="720"><stop offset="0" stop-color="#0b1730"/><stop offset=".55" stop-color="#3b3560"/><stop offset=".85" stop-color="#c0634a"/><stop offset="1" stop-color="#f2a65a"/></linearGradient>
+        <radialGradient id="cnSun"><stop offset="0" stop-color="#fde68a" stop-opacity=".9"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+        <linearGradient id="cnConc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a8696"/><stop offset=".5" stop-color="#aeb8c6"/><stop offset="1" stop-color="#697485"/></linearGradient>
+        <linearGradient id="cnYellow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d97706"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+        <linearGradient id="cnGround" gradientUnits="userSpaceOnUse" x1="0" y1="560" x2="0" y2="720"><stop offset="0" stop-color="#5d5448"/><stop offset="1" stop-color="#2f2a24"/></linearGradient>
+        <pattern id="cnBricks" width="30" height="14" patternUnits="userSpaceOnUse"><rect width="30" height="14" fill="#b4533b"/><path d="M0 7 H30 M15 0 V7 M0 7 V14 M30 7 V14" stroke="#7c2d1a" stroke-width="2"/></pattern>
       </defs>
-      <rect width="1200" height="720" fill="url(#constSky)"/>
-      <rect y="560" width="1200" height="160" fill="#475569"/>
-      <line x1="0" y1="560" x2="1200" y2="560" stroke="#facc15" stroke-width="5" stroke-dasharray="26 18"/>
 
-      <!-- Grua de Obra -->
-      <rect x="135" y="135" width="32" height="425" fill="#f59e0b" stroke="#78350f" stroke-width="4"/>
-      <rect x="95" y="135" width="465" height="28" fill="#fbbf24" stroke="#78350f" stroke-width="4"/>
-      <line x1="470" y1="163" x2="470" y2="275" stroke="#cbd5e1" stroke-width="4"/>
-      <rect x="440" y="275" width="62" height="26" rx="4" fill="#94a3b8" stroke="#0f172a" stroke-width="3"/>
+      <!-- Céu de fim de tarde e cidade ao fundo -->
+      <rect x="-700" y="-420" width="2600" height="1220" fill="url(#cnSky)"/>
+      <g fill="#fef3c7" class="star-twinkle">${stars(12, 80)}</g>
+      <circle cx="1010" cy="505" r="190" fill="url(#cnSun)" class="sun-pulse"/>
+      <circle cx="1010" cy="505" r="46" fill="#fcd34d" class="sun-pulse"/>
+      <g class="cloud-drift" opacity=".35"><path d="M 120 180 Q 150 142 200 156 Q 245 130 288 162 Q 330 166 322 194 L 116 194 Z" fill="#fdba74"/></g>
+      <g class="cloud-drift-slow" opacity=".28"><path d="M 760 130 Q 790 96 836 108 Q 876 86 916 114 Q 954 118 948 142 L 756 142 Z" fill="#fbbf24"/></g>
+      <g class="bird-fly" fill="none" stroke="#2a1f24" stroke-width="3" stroke-linecap="round">
+        <g class="bird-flap"><path d="M0 0 q9 -10 18 0 q9 -10 18 0"/></g>
+        <g transform="translate(46 -16)"><g class="bird-flap bird-flap-d1"><path d="M0 0 q8 -9 16 0 q8 -9 16 0"/></g></g>
+      </g>
+      <path d="M-700 520 L0 520 Q 300 480 600 516 T 1200 506 L1900 506 V 560 H-700Z" fill="#2c2748"/>
+      ${skyline}
 
-      <!-- Edifício em Construção -->
-      <rect x="275" y="295" width="360" height="265" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="5"/>
-      <line x1="275" y1="385" x2="635" y2="385" stroke="#94a3b8" stroke-width="5"/>
-      <line x1="275" y1="475" x2="635" y2="475" stroke="#94a3b8" stroke-width="5"/>
-      <rect x="315" y="320" width="75" height="48" fill="#64748b"/>
-      <rect x="425" y="320" width="75" height="48" fill="#64748b"/>
-      <rect x="530" y="320" width="75" height="48" fill="#64748b"/>
-      <rect x="315" y="410" width="75" height="48" fill="#64748b"/>
-      <rect x="425" y="410" width="75" height="48" fill="#64748b"/>
-      <rect x="530" y="410" width="75" height="48" fill="#64748b"/>
+      <!-- Chão do canteiro -->
+      <rect x="-700" y="560" width="2600" height="700" fill="url(#cnGround)"/>
+      <line x1="-700" y1="560" x2="1900" y2="560" stroke="#facc15" stroke-width="5" stroke-dasharray="26 18"/>
+      <g fill="#8a7d6c" opacity=".55">${R(54, (i) => `<circle cx="${(i * 47) % 2400 - 600}" cy="${590 + (i * 29) % 110}" r="${3 + (i % 3)}"/>`)}</g>
+      <rect x="-700" y="690" width="2600" height="400" fill="#1f1b16" opacity=".5"/>
+
+      <!-- Areia, cones e barreira -->
+      <path d="M 182 560 Q 214 508 262 524 Q 288 534 300 560 Z" fill="#dcbc7e" stroke="#a8864a" stroke-width="3"/>
+      <polygon points="640,560 656,560 648,534" fill="#f97316"/><polygon points="700,560 716,560 708,534" fill="#f97316"/>
+      <g transform="translate(18 520)"><rect x="0" y="0" width="86" height="12" fill="#f8fafc" stroke="#475569" stroke-width="2"/><g fill="#ef4444"><rect x="6" y="0" width="14" height="12"/><rect x="34" y="0" width="14" height="12"/><rect x="62" y="0" width="14" height="12"/></g><rect x="8" y="12" width="6" height="28" fill="#475569"/><rect x="72" y="12" width="6" height="28" fill="#475569"/></g>
+
+      <!-- Edifício em construção (estrutura de concreto) -->
+      <ellipse cx="455" cy="566" rx="210" ry="12" fill="#000" opacity=".4"/>
+      <rect x="275" y="295" width="360" height="265" rx="4" fill="#2a3446" stroke="#94a3b8" stroke-width="4"/>
+      <rect x="283" y="480" width="170" height="78" fill="url(#cnBricks)"/>
+      <rect x="283" y="480" width="170" height="78" fill="#000" opacity=".12"/>
+      <g class="win-glow"><rect x="470" y="410" width="74" height="60" fill="#fde68a" opacity=".85"/></g>
+      <g class="win-glow win-glow-d1"><rect x="560" y="320" width="62" height="56" fill="#fde68a" opacity=".8"/></g>
+      <g class="win-glow win-glow-d2"><rect x="300" y="322" width="70" height="52" fill="#fde68a" opacity=".7"/></g>
+      ${R(5, (i) => `<rect x="${275 + i * 85}" y="295" width="18" height="265" fill="url(#cnConc)" stroke="#475569" stroke-width="2"/>`)}
+      ${R(3, (i) => `<rect x="275" y="${i * 90 + 295}" width="360" height="16" fill="url(#cnConc)" stroke="#475569" stroke-width="2"/>`)}
+      <g stroke="#92400e" stroke-width="3" stroke-linecap="round">${R(5, (i) => `<line x1="${284 + i * 85}" y1="294" x2="${284 + i * 85}" y2="268"/>`)}</g>
+      <g fill="#facc15" stroke="#0f172a" stroke-width="2"><circle cx="330" cy="283" r="5"/><circle cx="500" cy="283" r="5"/></g>
+      <g fill="#fbbf24"><circle cx="445" cy="296" r="3.5" class="spark"/><circle cx="452" cy="296" r="3" class="spark spark-d1"/><circle cx="438" cy="296" r="3" class="spark spark-d2"/></g>
+      <!-- Andaime -->
+      <g stroke="#cbd5e1" stroke-width="4"><line x1="640" y1="300" x2="640" y2="560"/><line x1="690" y1="300" x2="690" y2="560"/></g>
+      <g stroke="#94a3b8" stroke-width="3">${R(6, (i) => `<line x1="640" y1="${300 + i * 43}" x2="690" y2="${343 + i * 43}"/><line x1="690" y1="${300 + i * 43}" x2="640" y2="${343 + i * 43}"/>`)}</g>
+      <g fill="#b45309" stroke="#78350f" stroke-width="2"><rect x="636" y="388" width="58" height="10"/><rect x="636" y="476" width="58" height="10"/></g>
+      <rect x="276" y="296" width="12" height="262" fill="#f97316" opacity=".25"/>
+
+      <!-- Grua -->
+      <rect x="135" y="135" width="32" height="425" fill="#7c2d12" opacity=".35"/>
+      <g stroke="#78350f" stroke-width="4" fill="none"><line x1="135" y1="135" x2="135" y2="560"/><line x1="167" y1="135" x2="167" y2="560"/></g>
+      <g stroke="#f59e0b" stroke-width="3" fill="none"><path d="${'M135 560 ' + R(14, (i) => `L${i % 2 ? 135 : 167} ${560 - (i + 1) * 30}`)}"/></g>
+      <rect x="126" y="560" width="50" height="10" rx="3" fill="#475569"/>
+      <rect x="95" y="135" width="465" height="28" fill="url(#cnYellow)" stroke="#78350f" stroke-width="4"/>
+      <g stroke="#78350f" stroke-width="3" fill="none"><path d="${'M95 163 ' + R(15, (i) => `L${95 + (i + 1) * 31} ${i % 2 ? 163 : 135}`)}"/></g>
+      <rect x="98" y="163" width="44" height="42" rx="4" fill="#475569" stroke="#0f172a" stroke-width="3"/>
+      <rect x="120" y="104" width="70" height="32" rx="4" fill="url(#cnYellow)" stroke="#78350f" stroke-width="3"/>
+      <rect x="150" y="110" width="30" height="18" rx="3" fill="#bae6fd"/>
+      <circle cx="155" cy="96" r="6" fill="#ef4444" class="led-blink-a"/>
+      <rect x="456" y="157" width="28" height="10" rx="3" fill="#475569"/>
+      <g class="crane-sway">
+        <line x1="470" y1="167" x2="470" y2="275" stroke="#e2e8f0" stroke-width="3"/>
+        <path d="M 470 275 q -10 4 -10 14" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+        <rect x="440" y="289" width="62" height="26" rx="4" fill="url(#cnBricks)" stroke="#475569" stroke-width="3"/>
+      </g>
+
+      <!-- Caminhão betoneira -->
+      <g transform="translate(1030 460)">
+        <rect x="0" y="62" width="154" height="20" rx="4" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+        <ellipse cx="62" cy="44" rx="58" ry="34" fill="#f59e0b" stroke="#78350f" stroke-width="4" transform="rotate(-8 62 44)"/>
+        <g class="spin-med"><path d="M 32 44 Q 62 14 92 44 Q 62 74 32 44" fill="none" stroke="#fff7ed" stroke-width="5" opacity=".7"/><path d="M 40 44 Q 62 26 84 44" fill="none" stroke="#78350f" stroke-width="3"/></g>
+        <rect x="112" y="34" width="42" height="44" rx="6" fill="#0ea5e9" stroke="#0f172a" stroke-width="3"/>
+        <rect x="120" y="42" width="26" height="18" rx="3" fill="#bae6fd"/>
+        <g fill="#0f172a" stroke="#94a3b8" stroke-width="3"><circle cx="26" cy="88" r="14"/><circle cx="64" cy="88" r="14"/><circle cx="130" cy="88" r="14"/></g>
+        <g fill="#94a3b8"><circle cx="26" cy="88" r="5"/><circle cx="64" cy="88" r="5"/><circle cx="130" cy="88" r="5"/></g>
+      </g>
 
       <!-- Engenheiro e Mestre de Obras -->
       <g transform="translate(700, 465)"><g class="worker-bob">
         <circle cx="20" cy="12" r="13" fill="#fed7aa" stroke="#0f172a" stroke-width="3"/>
         <path d="M 7 10 Q 20 -4 33 10 Z" fill="#facc15"/>
         <rect x="7" y="26" width="26" height="44" rx="6" fill="#f97316" stroke="#0f172a" stroke-width="3"/>
+        <rect x="30" y="31" width="10" height="26" rx="4" fill="#fdba74" stroke="#0f172a" stroke-width="2" class="worker-arm"/>
         <rect x="10" y="70" width="9" height="24" fill="#1e293b"/>
         <rect x="22" y="70" width="9" height="24" fill="#1e293b"/>
+      </g></g>
+      <g transform="translate(760, 466)"><g class="worker-bob worker-bob-d1">
+        <circle cx="18" cy="12" r="12" fill="#fdba74" stroke="#0f172a" stroke-width="3"/>
+        <path d="M 6 10 Q 18 -4 30 10 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+        <rect x="6" y="25" width="24" height="44" rx="6" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+        <rect x="9" y="69" width="8" height="24" fill="#1e293b"/><rect x="20" y="69" width="8" height="24" fill="#1e293b"/>
       </g></g>
 
       <!-- UPGRADE 1: GÊMEO DIGITAL 3D (BIM) -->
@@ -1437,6 +1666,12 @@ window.INDUSTRIA_SCENES = (function () {
         <line x1="655" y1="120" x2="655" y2="405" stroke="#a855f7" stroke-width="3" class="electric-flow"/>
       </g>
     </svg>`;
+  }
+
+  function buildChallengeFactory(sectorId) {
+    if (sectorId === 'frigorifico') return uniqIds(sceneFrigorifico());
+    if (sectorId === 'graos') return uniqIds(sceneGraos());
+    return uniqIds(sceneConstrucao());
   }
 
   return {

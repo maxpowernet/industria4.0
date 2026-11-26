@@ -60,7 +60,11 @@ Tabela que se monta linha por linha a cada toque; tocar numa coluna volta para a
 
 ### 🏁 Desafio final: modernize uma fábrica do Tocantins
 O aluno escolhe uma empresa (**Frigorífico**, **Beneficiamento de Grãos** ou **Construção Civil**) e arrasta as **5 tecnologias certas** entre 10 opções, incluindo distratores de outras eras, para modernizar a fábrica ao vivo.
-![Desafio final](docs/screenshots/09-desafio-final.png)
+![Menu do desafio final](docs/screenshots/09-desafio-final.png)
+
+O jogo: arrastar a tecnologia certa até o bloquinho, e a fábrica ganha vida a cada acerto.
+
+![Jogo do desafio final](docs/screenshots/10-desafio-jogo.png)
 
 ## 🎮 Como usar em sala
 
