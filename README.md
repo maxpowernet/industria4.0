@@ -101,6 +101,15 @@ Abra `http://localhost:8080`.
 
 > ✅ **100% offline.** Não há CDN, fontes externas, vídeos nem bibliotecas. Depois de carregado (ou aberto do disco), não depende de internet.
 
+## ⚡ Desempenho e uso offline
+
+- **Carrega tudo na abertura.** Uma tela de carregamento monta e "aquece" todas as telas (eras, comparativo, desafio, pop-up e quiz) antes de mostrar a abertura, então a troca entre telas durante a aula é instantânea.
+- **Modo leve automático.** Durante o carregamento o app mede a fluidez; em aparelhos mais lentos ele desliga só os enfeites (estrelas, pássaros, poeira, pedestres), sem tirar nenhum conteúdo. Para forçar: `index.html?lite=1` (ligado) ou `?lite=0` (desligado).
+- **Cache offline.** Pelo `http(s)` (por exemplo, GitHub Pages), o Service Worker guarda todos os arquivos na primeira visita; nas seguintes o site abre na hora e funciona sem internet.
+- **Instalar no Android.** No Chrome: menu ⋮ → **Instalar app** (ou *Adicionar à tela inicial*). Ele abre em tela cheia, sem a barra do navegador.
+- **Publicou uma versão nova?** O site se atualiza sozinho na visita seguinte. Se você **adicionar ou renomear arquivos**, aumente `CACHE_VERSION` em `sw.js`.
+- Abrindo o `index.html` direto do disco (`file://`) tudo funciona, só sem o cache do Service Worker.
+
 ## 🗂️ Estrutura do projeto
 
 ```
@@ -111,6 +120,9 @@ Abra `http://localhost:8080`.
 ├── data.js           # Conteúdo: passos, pop-ups, quizzes, comparativo e desafios
 ├── app.js            # Navegação, pop-ups, quiz, arrastar-e-soltar e confete
 ├── favicon.svg       # Ícone da aba do navegador
+├── sw.js             # Service Worker: cache dos arquivos (abre rápido e offline)
+├── manifest.webmanifest # Permite instalar como app (tela cheia no Android)
+├── icons/            # Ícones do app (192 e 512 px)
 ├── revolucao.md      # Roteiro original usado como base do curso
 └── docs/screenshots/ # Imagens deste README
 ```
@@ -127,7 +139,7 @@ Abra `http://localhost:8080`.
 - **Fundo azul-marinho `#0B1220`** e destaque âmbar `#F2B84B`; cada era tem a sua paleta (sépia/tijolo, azul-aço/amarelo, verde-tela, ciano/roxo neon).
 - **Alvos de toque grandes** (rótulos em pílula e botões de 80 px ou mais) para uso em TV touch.
 - **Palco 16:9 em tela cheia** com HUD translúcido sobreposto.
-- **Desempenho:** só `transform` e `opacity` nos loops; telas fora de vista pausam as animações; respeita `prefers-reduced-motion`.
+- **Desempenho:** só `transform` e `opacity` nos loops; telas fora de vista e peças ainda não reveladas pausam as animações; sem `backdrop-filter`; respeita `prefers-reduced-motion`.
 
 ## 👩‍🏫 Checklist do professor
 

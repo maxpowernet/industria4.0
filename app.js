@@ -61,17 +61,140 @@
   /* =========================================================================
      INICIALIZAÇÃO DAS TELAS
      ========================================================================= */
-  function init() {
-    initIntro();
-    initTimeline();
-    initEraStage('era1', SCENES.buildEra1Scene());
-    initEraStage('era2', SCENES.buildEra2Scene());
-    initEraStage('era3', SCENES.buildEra3Scene());
-    initEraStage('era4', SCENES.buildEra4Scene());
-    initCompareTable();
-    initClosing();
+  /* ---- utilidades de carregamento ---- */
+  const idle = () => new Promise((r) => setTimeout(r, 0));
+
+  // Espera 2 quadros (estilo + layout + pintura). Tem um limite de tempo para nunca travar em aba oculta.
+  const nextFrames = () =>
+    new Promise((resolve) => {
+      let done = false;
+      const fin = () => { if (!done) { done = true; resolve(); } };
+      requestAnimationFrame(() => requestAnimationFrame(fin));
+      setTimeout(fin, 160);
+    });
+
+  // Tempo médio (ms) de um quadro; se o aparelho for lento, o app liga o "modo leve".
+  // Amostra curta (descarta os 3 primeiros quadros) para não alongar a tela de carregamento.
+  const measureFrameMs = (frames = 12) =>
+    new Promise((resolve) => {
+      const deltas = [];
+      let last = null;
+      let skipped = 0;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        resolve(deltas.length ? deltas.reduce((a, b) => a + b, 0) / deltas.length : 0);
+      };
+      const step = (t) => {
+        if (last !== null) {
+          if (skipped < 3) skipped++;
+          else deltas.push(t - last);
+        }
+        last = t;
+        if (deltas.length >= frames) finish();
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      setTimeout(finish, 1000);
+    });
+
+  const splashEl = document.getElementById('splash');
+  const splashFill = document.getElementById('splash-bar-fill');
+  const splashText = document.getElementById('splash-text');
+  function setSplash(pct, text) {
+    if (splashFill) splashFill.style.width = `${Math.round(pct)}%`;
+    if (text && splashText) splashText.textContent = text;
+  }
+
+  /* =========================================================================
+     INICIALIZAÇÃO: monta tudo, aquece todas as telas por baixo da tela de
+     carregamento e só então mostra a abertura. Assim a troca de telas é
+     instantânea durante a aula (nada é desenhado pela primeira vez ao vivo).
+     ========================================================================= */
+  async function init() {
+    const t0 = performance.now();
+    const phases = [];
+    const mark = (n) => phases.push([n, Math.round(performance.now() - t0)]);
+    document.getElementById('intro-title').classList.add('pending'); // título só anima quando a tela aparecer
+
+    // 1) Monta o DOM em etapas pequenas (a tela de carregamento continua animando)
+    const build = [
+      ['Preparando a abertura…', initIntro],
+      ['Montando a linha do tempo…', initTimeline],
+      ['Desenhando a fábrica a vapor…', () => initEraStage('era1', SCENES.buildEra1Scene())],
+      ['Ligando a eletricidade…', () => initEraStage('era2', SCENES.buildEra2Scene())],
+      ['Programando os robôs…', () => initEraStage('era3', SCENES.buildEra3Scene())],
+      ['Conectando a fábrica inteligente…', () => initEraStage('era4', SCENES.buildEra4Scene())],
+      ['Montando o comparativo…', initCompareTable],
+      ['Preparando o desafio…', initClosing]
+    ];
+    for (let i = 0; i < build.length; i++) {
+      setSplash((i / build.length) * 40, build[i][0]);
+      await idle();
+      build[i][1]();
+      mark('build' + i);
+    }
+
+    // 2) Aquece TODAS as telas de uma vez: ficam empilhadas e quase transparentes, já no estado completo,
+    //    e o navegador desenha tudo num único passo (estilo, layout, rasterização).
+    let avgMs = 0;
+    try {
+      setSplash(45, 'Aquecendo as telas…');
+      document.body.classList.add('warm-all');
+      ['era1', 'era2', 'era3', 'era4'].forEach((id) => renderEraState(id, getMaxStep(id) - 1)); // todas as peças reveladas
+      goToScreen('timeline', getMaxStep('timeline'));
+      goToScreen('compare', getMaxStep('compare'));
+      goToScreen('closing', 0);
+      openSectorGame('frigorifico');
+      openPopup('era4', 'e4-lbl-ai');
+      openQuiz('era1');
+      await nextFrames();
+      mark('warm-all');
+      closeModal();
+      closeQuiz();
+      document.body.classList.remove('warm-all');
+
+      // Mede a fluidez na cena mais pesada (Era 1 completa, sozinha na tela)
+      setSplash(75, 'Testando a fluidez…');
+      goToScreen('era1', getMaxStep('era1') - 1);
+      avgMs = await measureFrameMs(8); // já descarta os primeiros quadros
+      mark('medida');
+
+      // Volta tudo ao estado inicial (ainda sem transições)
+      ['era1', 'era2', 'era3', 'era4'].forEach((id) => renderEraState(id, 0));
+      showClosingSubview('closing-menu');
+      buildSectorCards();
+      goToScreen('timeline', 0);
+      goToScreen('compare', 0);
+    } catch (err) {
+      console.warn('Aquecimento interrompido:', err);
+      document.body.classList.remove('warm-all');
+    }
+
+    // 3) Modo leve automático (ou forçado por ?lite=1 / ?lite=0)
+    const force = new URLSearchParams(location.search).get('lite');
+    const lite = force === '1' || (force !== '0' && avgMs > 24);
+    document.body.classList.toggle('lite', lite);
+
+    // 4) Libera: liga os eventos, mostra a abertura e esconde a tela de carregamento
     bindGlobalEvents();
     goToScreen('intro', 0);
+    setSplash(100, 'Pronto!');
+    await nextFrames();
+    document.body.classList.remove('booting');
+    document.getElementById('intro-title').classList.remove('pending');
+    if (splashEl) {
+      splashEl.classList.add('hide');
+      setTimeout(() => splashEl.remove(), 500);
+    }
+    mark('fim');
+    window.__boot = { phases, ms: Math.round(performance.now() - t0), avgFrameMs: Math.round(avgMs * 10) / 10, lite };
+
+    // 5) Cache offline (só em http/https; em file:// não se aplica)
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
   }
 
   function initIntro() {

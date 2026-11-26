@@ -4,10 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Revoluções Industriais</title>
+  <meta name="theme-color" content="#0B1220">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="booting">
+  <!-- TELA DE CARREGAMENTO: aparece antes do JS; o app aquece todas as telas por baixo dela -->
+  <div id="splash" role="status" aria-live="polite">
+    <img src="favicon.svg" alt="">
+    <div class="splash-title">Revoluções Industriais</div>
+    <div class="splash-bar"><i id="splash-bar-fill"></i></div>
+    <div class="splash-sub" id="splash-text">Carregando…</div>
+  </div>
+
   <div id="app">
     <!-- TELA 1: ABERTURA -->
     <section id="screen-intro" class="screen active" aria-label="Abertura">
