@@ -73,7 +73,7 @@ O jogo: arrastar a tecnologia certa até o bloquinho, e a fábrica ganha vida a 
 | ▶ Avançar um passo da animação | Tocar em qualquer área vazia, botão **Próximo**, `→` ou `Espaço` |
 | ◀ Voltar um passo | Botão **Voltar** ou `←` |
 | Abrir explicação de uma peça | Tocar no **rótulo em pílula** ou na própria peça |
-| Fechar o pop-up | Botão **✖ Fechar**, tocar fora ou `Esc` |
+| Fechar o pop-up | Botão **✖ Fechar** ou `Esc` (tocar fora não faz nada, e a cena de fundo espera o pop-up fechar) |
 | Pular para um passo | Tocar numa bolinha da barra de progresso |
 | Voltar ao menu | 🏠 **Linha do Tempo** |
 | Tela cheia | ⛶ **Tela cheia** |

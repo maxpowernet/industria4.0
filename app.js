@@ -12,7 +12,8 @@
     step: 0,
     selectedExample: 0,
     modalOpen: false,
-    quizOpen: false
+    quizOpen: false,
+    overlayClosedAt: 0 // instante em que um pop-up/quiz fechou (evita "clique fantasma" no fundo)
   };
 
   // Elementos do DOM
@@ -977,6 +978,7 @@
   }
 
   function closeModal() {
+    if (state.modalOpen) state.overlayClosedAt = performance.now();
     state.modalOpen = false;
     modalBackdrop.classList.remove('open');
   }
@@ -1029,6 +1031,7 @@
   }
 
   function closeQuiz() {
+    if (state.quizOpen) state.overlayClosedAt = performance.now();
     state.quizOpen = false;
     quizOverlay.classList.remove('open');
   }
@@ -1114,8 +1117,10 @@
       closeModal();
     });
 
+    // Tocar fora do pop-up não faz nada: ele só fecha pelo botão ✖ Fechar (ou Esc).
+    // O clique é barrado aqui para nunca chegar ao "toque no vazio avança" da cena de fundo.
     modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) closeModal();
+      e.stopPropagation();
     });
 
     quizCloseBtn.addEventListener('click', (e) => {
@@ -1126,7 +1131,9 @@
     // Tocar em qualquer área vazia da tela avança um passo (como PowerPoint vivo!)
     document.getElementById('app').addEventListener('click', (e) => {
       if (state.screen === 'intro' || state.screen === 'closing' || state.modalOpen || state.quizOpen) return;
-      if (e.target.closest('button, .hud-layer, .timeline-card, .clickable-machine, .modal-card, .quiz-card, .sector-card, .drag-card, .sim-slot, .sim-workspace, .showcase-stage')) {
+      // O toque que acabou de fechar um pop-up/quiz não pode avançar a cena de fundo
+      if (performance.now() - state.overlayClosedAt < 350) return;
+      if (e.target.closest('.modal-backdrop, .quiz-overlay, button, .hud-layer, .timeline-card, .clickable-machine, .modal-card, .quiz-card, .sector-card, .drag-card, .sim-slot, .sim-workspace, .showcase-stage')) {
         return;
       }
       nextStep();

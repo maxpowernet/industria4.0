@@ -336,7 +336,7 @@ body {
 
 .hotspot-pill {
   position: absolute;
-  transform: translate(-50%, -50%) scale(0.75);
+  transform: translate(-50%, -50%);
   opacity: 0;
   pointer-events: none;
   display: inline-flex;
@@ -353,28 +353,20 @@ body {
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 14px rgba(242, 184, 75, 0.32);
-  transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  /* Rótulo fixo: só aparece (fade curto) e fica parado; serve apenas para tocar e abrir o pop-up */
+  transition: opacity 0.25s ease, background 0.2s ease, color 0.2s ease;
 }
 
 .hotspot-pill.visible {
   opacity: 1;
   pointer-events: auto;
-  transform: translate(-50%, -50%) scale(1);
-  animation: pill-pulse 2.4s ease-in-out infinite;
-}
-
-.hotspot-pill.fresh {
-  border-color: #ffffff;
-  box-shadow: 0 0 0 5px rgba(242, 184, 75, 0.45), 0 8px 24px rgba(0, 0, 0, 0.7);
 }
 
 @media (hover: hover) {
   .hotspot-pill:hover {
     background: var(--amber);
     color: #0b1220;
-    animation: none;
-    transform: translate(-50%, -50%) scale(1.07);
   }
 }
 
@@ -397,15 +389,6 @@ body {
   .hotspot-pill:hover .pill-hint {
     background: rgba(11, 18, 32, 0.2);
     color: #0b1220;
-  }
-}
-
-@keyframes pill-pulse {
-  0%, 100% {
-    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65), 0 0 0 0 rgba(242, 184, 75, 0.55);
-  }
-  50% {
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65), 0 0 0 10px rgba(242, 184, 75, 0);
   }
 }
 
@@ -1568,14 +1551,8 @@ body {
   80%, 100% { transform: translate(-80px, 15px); opacity: 0; }
 }
 
-.alert-blink {
-  animation: anim-alert-box 1.8s ease-in-out infinite;
-}
-
-@keyframes anim-alert-box {
-  0%, 100% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.4)); }
-  50% { filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.95)); }
-}
+/* Alerta da IA: etiqueta fixa (sem pulso) para não atrapalhar a leitura */
+.alert-blink { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.45)); }
 
 /* Oculta o HUD global quando o showcase está em tela cheia */
 #closing-showcase.active ~ #hud-layer,
